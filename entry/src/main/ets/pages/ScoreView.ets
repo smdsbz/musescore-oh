@@ -516,7 +516,10 @@ export struct ScoreView {
             maskExtraHeight: 24
           },
           contentStyle: {
-            titleStyle: { mainTitleColor: $r('sys.color.font_primary') },
+            titleStyle: {
+              mainTitleColor: $r('sys.color.font_primary'),
+              mainTitleShadowColor: $r('app.color.title_shadow')
+            },
             menuStyle: { iconColor: $r('sys.color.font_primary'), textColor: $r('sys.color.font_primary') },
             backIconStyle: { iconColor: $r('sys.color.font_primary') }
           }
@@ -524,7 +527,13 @@ export struct ScoreView {
         scrollEffectStyle: {
           backgroundStyle: { backgroundColor: Color.Transparent, blurRadius: 12, maskExtraHeight: 24 },
           contentStyle: {
-            titleStyle: { mainTitleColor: $r('sys.color.font_primary') },
+            titleStyle: {
+              mainTitleColor: $r('sys.color.font_primary'),
+              // 深色系统下纸面滑入半透明玻璃栏时白字压在白纸上：靠深色阴影保辨识
+              //（阴影色为主题资源：浅色模式透明不留污迹）。HDS 栏材质强制半透明，
+              // contentStyle 动态切换不触发重建，只能静态设置。
+              mainTitleShadowColor: $r('app.color.title_shadow')
+            },
             menuStyle: { iconColor: $r('sys.color.font_primary'), textColor: $r('sys.color.font_primary') },
             backIconStyle: { iconColor: $r('sys.color.font_primary') }
           }

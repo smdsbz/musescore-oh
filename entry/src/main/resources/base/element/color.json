@@ -7,6 +7,10 @@
     {
       "name": "error",
       "value": "#E84026"
+    },
+    {
+      "name": "title_shadow",
+      "value": "#00000000"
     }
   ]
 }
