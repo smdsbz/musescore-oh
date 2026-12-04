@@ -105,13 +105,22 @@ export default function engineTest() {
       expect(m.measureCount).assertEqual(13);
       expect(m.parts.length).assertEqual(4);
       expect(m.instruments).assertEqual(4);
+      // twinkle 存了 4 个分谱（zip Excerpts/）：一律存档分谱，无自动生成
+      for (const p of m.parts) {
+        expect(p.generated).assertEqual(false);
+      }
       expect(m.keySigAccidentals).assertEqual(0);
       const ma = await ScoreEngine.open(S.ma(), S.ctx!.cacheDir);
       expect(ma.ok).assertTrue();
       const mm = ma.meta as ScoreMetaInfo;
       expect(mm.title).assertEqual('Open Marathon Fixture');
       expect(mm.measureCount).assertEqual(96);
-      expect(mm.parts.length).assertEqual(0);
+      // 无存档分谱的文件：打开时按乐器自动生成分谱（Piano）——
+      // 现实中的 MS 2/3 导出（如无嵌套 Score/无 zip Excerpts）才有分谱可切
+      expect(mm.parts.length).assertEqual(1);
+      expect(mm.parts[0].name).assertEqual('Piano');
+      expect(mm.parts[0].instruments).assertEqual(1);
+      expect(mm.parts[0].generated).assertEqual(true);
       expect(mm.instruments).assertEqual(1);
       expect(mm.pageCount > 0).assertTrue();
       done();

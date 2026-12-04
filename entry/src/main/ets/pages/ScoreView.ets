@@ -8,6 +8,7 @@ import { LengthMetrics, ComponentContent } from '@kit.ArkUI';
 import { ScoreLibrary } from '../data/ScoreLibrary';
 import { ScoreEngine, ScoreMetaInfo, RenderedPageInfo } from '../engine/ScoreEngine';
 import { KEY_TONALITIES, transposedKeySigOf } from '../engine/Tonality';
+import { showPartSwitchButton } from '../engine/PartSwitch';
 
 const TAG = 'ScoreView';
 /** 渲染 DPI：150dpi 下 A4 ≈ 1240x1754px，屏显清晰且单页解码内存可控 */
@@ -156,6 +157,11 @@ export struct ScoreView {
   @State title: string = '';
   @State pages: PageItem[] = [];
   @State parts: ViewItem[] = [];
+  /** 与 parts 平行：各分谱是否引擎自动生成（存档分谱 false），驱动切换按钮显隐。
+   *  必须 @State：partMenuItems() 在 build 中读取它做门槛，ArkUI 依赖收集只跟踪
+   *  @State 读取——普通字段不会触发菜单重建（Tank! 总谱 viewKeySig 不变，菜单
+   *  会停留在空初始态，按钮永不出现）。 */
+  @State partGenerated: boolean[] = [];
   @State viewIndex: number = -1;
   @State loading: boolean = true;
   @State loadingText: string = '正在打开曲谱…';
@@ -220,10 +226,15 @@ export struct ScoreView {
       this.meta = open.meta;
       this.title = open.meta.title !== '' ? open.meta.title : this.title;
       const views: ViewItem[] = [{ name: '总谱', index: -1 }];
+      const generatedFlags: boolean[] = [];
       for (let i = 0; i < open.meta.parts.length; i++) {
         views.push({ name: open.meta.parts[i].name, index: i });
+        generatedFlags.push(open.meta.parts[i].generated);
       }
       this.parts = views;
+      this.partGenerated = generatedFlags;
+      console.info(`MSOH ${TAG}: partFlags [${this.fileName}] count=${generatedFlags.length} ` +
+        `values=${generatedFlags.join(',')} switch=${showPartSwitchButton(generatedFlags)}`);
       this.initialKeys.clear();
       this.appliedSemis.clear();
       this.initialKeys.set(-1, open.meta.keySigAccidentals);
@@ -392,7 +403,9 @@ export struct ScoreView {
         }
       });
     }
-    if (this.parts.length < 2) {
+    // 门槛语义见 engine/PartSwitch.ets（镜像）：存档分谱必须可达；自动生成的
+    // 分谱须 ≥2 个（单乐器谱唯一的生成分谱≈总谱，不显示切换按钮）
+    if (!showPartSwitchButton(this.partGenerated)) {
       return items;
     }
     items.push({

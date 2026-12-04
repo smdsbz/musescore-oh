@@ -627,6 +627,26 @@ static napi_value EngineOpenScore(napi_env env, napi_callback_info info)
                 }
             }
         });
+
+        // Many real-world files (plain MS 2/3 exports, e.g. a 3.01 file with
+        // no nested <Score> and no zip Excerpts/) are saved without any
+        // extracted parts, so excerpts() is empty and the UI would offer no
+        // part views. Materialize one excerpt per Part on the fly — the same
+        // thing MuseScore's Parts dialog does for "potential" parts
+        // (Excerpt::createExcerptsFromParts + MasterScore::initAndAddExcerpt).
+        // Files that DID save excerpts keep them untouched. The "generated"
+        // flag lets the UI hide the (redundant) switch button when the only
+        // part view is an auto-generated clone of a single-instrument score.
+        bool partsGenerated = false;
+        if (score->excerpts().empty() && !score->parts().empty()) {
+            std::vector<mu::engraving::Excerpt*> shells
+                = mu::engraving::Excerpt::createExcerptsFromParts(score->parts(), score);
+            for (mu::engraving::Excerpt* ex : shells) {
+                score->initAndAddExcerpt(ex, /*fakeUndo=*/true);
+            }
+            partsGenerated = true;
+        }
+
         for (mu::engraving::Score* sc : score->scoreList()) {
             sc->doLayout();
         }
@@ -668,6 +688,7 @@ static napi_value EngineOpenScore(napi_env env, napi_callback_info info)
                   << ",\"instruments\":" << instruments
                   << ",\"keySig\":" << InitialKeySigAccidentals(ps)
                   << ",\"prefer\":" << prefer
+                  << ",\"generated\":" << (partsGenerated ? 1 : 0)
                   << "}";
         }
 

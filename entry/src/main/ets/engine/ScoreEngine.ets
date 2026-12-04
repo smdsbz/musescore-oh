@@ -13,6 +13,8 @@ export interface PartInfo {
   instruments: number;
   keySig: number;
   prefer: number;
+  /** 引擎自动生成的分谱（文件未存 excerpt 时按乐器现场生成）；存档分谱为 false */
+  generated: boolean;
 }
 
 export interface ScoreMetaInfo {
@@ -79,7 +81,8 @@ function openScoreTask(bytes: Uint8Array, tempDir: string): OpenResult {
         pages: recNum(pr, 'pages'),
         instruments: recNum(pr, 'instruments'),
         keySig: recNum(pr, 'keySig'),
-        prefer: recNum(pr, 'prefer')
+        prefer: recNum(pr, 'prefer'),
+        generated: recNum(pr, 'generated') !== 0
       };
       parts.push(item);
     }
